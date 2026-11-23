@@ -9,7 +9,7 @@ This image is prepatched and generated with its respective headers computed for 
 
 Following bytes were changed in IDA:
 
-```
+```sh
 # Telnet LAN check
 10051430	0x4	10 40 00 18 	08 01 45 25 
 # Start network on boot
@@ -32,6 +32,11 @@ Following bytes were changed in IDA:
 ```
 
 Values for patch.py:
-# you need vanila TIM image .bin with above patches added, then change patch.py
+
+```py
+# You need vanila TIM image .bin with above patches added, then change patch.py
+
 SPLICE_OFFSET = 0x1B6B40 
+PAD_BEFORE = 0 # I forgot to acount for 0x80 in the diag jump, ither fix the jump or remove the padding
 OLD_LENGTH = 1797048 
+```

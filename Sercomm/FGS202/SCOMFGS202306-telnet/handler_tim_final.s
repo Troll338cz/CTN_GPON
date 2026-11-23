@@ -1,6 +1,14 @@
 # mips-linux-gnu-as -mabi=32 -march=mips32 -EB -o handler_tim.o handler_tim.s
 # TIM port of handler_stripped.s. External symbols redirected to TIM addresses:
-#   sub_10109328/sub_1003F054 (Orange memcmp copies) -> sub_10030070
+#   sub_10109328/sub_1003F054 (Orange bounded memcmp) -> LOCAL prefix_cmp (see below)
+#     ** sub_10030070 is NOT used for this ** -- confirmed via TIM decompile it is a
+#     plain 2-arg strcmp (int __fastcall sub_10030070(_BYTE *a1, _DWORD *a2)), reads
+#     until a NUL byte and ignores any length. Our local string-table literals are
+#     unterminated back-to-back .ascii blocks (relying on Orange's bounded-memcmp
+#     convention), so strcmp would overrun into adjacent bytes and never match --
+#     confirmed live on hardware (diag/diag get/diag selftest all fell through to
+#     "Set Failed!"). Fixed by writing a trivial local bounded-compare routine
+#     instead of hunting for another external TIM address.
 #   sub_1001DBF8 (getenv)                             -> sub_1001ED64
 #   sub_10018884 (printf-to-session)                  -> sub_10019744
 #   sub_1010908C (strchr)                             -> sub_101145FC
@@ -48,7 +56,7 @@ check_get:
     move    $a0,$s0
     la      $a1, str_get_i
     li      $a2,3
-    jal     sub_10030070
+    jal     prefix_cmp
     nop
     bnez    $v0,check_set
     nop
@@ -85,7 +93,7 @@ check_set:
     move    $a0,$s0
     la      $a1, str_set
     li      $a2,3
-    jal     sub_10030070
+    jal     prefix_cmp
     nop
     bnez    $v0,check_save
     nop
@@ -139,7 +147,7 @@ unset_scan:
     move    $a0,$s6
     move    $a1,$s2
     move    $a2,$s3
-    jal     sub_10030070
+    jal     prefix_cmp
     nop
     bnez    $v0,unset_next
     nop
@@ -175,6 +183,12 @@ unset_shifted:
     lw      $t1,0x4fc4($t0)
     addiu   $t1,$t1,-1
     sw      $t1,0x4fc4($t0)
+    # same TIM dirty-flag gate as do_save above -- do_unset mutates the array
+    # directly (never goes through sub_10020F98/setenv, which is the only
+    # thing that normally sets this flag), so without this the commit below
+    # silently no-ops whenever nothing else happened to leave it dirty.
+    li      $t1,1
+    sb      $t1,0x4fb4($t0)
     lui     $a0, 0x7f
     jal     sub_1001EEA4
     li      $a1,0
@@ -188,7 +202,7 @@ check_save:
     move    $a0,$s0
     la      $a1, str_save_i
     li      $a2,4
-    jal     sub_10030070
+    jal     prefix_cmp
     nop
     bnez    $v0,check_selftest
     nop
@@ -199,6 +213,14 @@ check_save:
     bnez    $t1,check_selftest
     nop
 do_save:
+    # TIM's sub_1001EEA4 only actually writes to flash if MEMORY[0x9F214FB4] is
+    # nonzero (a "dirty" flag) -- Orange's equivalent sub_1001DD24 has no such
+    # gate and always writes, which is what this call site assumed unchanged
+    # from the original handler. Force it dirty here so "save" always commits
+    # rather than silently no-op'ing depending on unrelated prior state.
+    lui     $t0,0x9f21
+    li      $t1,1
+    sb      $t1,0x4fb4($t0)
     lui     $a0, 0x7f
     jal     sub_1001EEA4
     li      $a1,0
@@ -208,7 +230,7 @@ check_selftest:
     move    $a0,$s0
     la      $a1, str_selftest_i
     li      $a2,8
-    jal     sub_10030070
+    jal     prefix_cmp
     nop
     bnez    $v0,check_dump
     nop
@@ -235,7 +257,7 @@ check_dump:
     move    $a0,$s0
     la      $a1, str_dump_i
     li      $a2,5
-    jal     sub_10030070
+    jal     prefix_cmp
     nop
     bnez    $v0,check_peek
     nop
@@ -336,7 +358,7 @@ check_peek:
     move    $a0,$s0
     la      $a1, str_peek_i
     li      $a2,5
-    jal     sub_10030070
+    jal     prefix_cmp
     nop
     bnez    $v0,do_fail
     nop
@@ -495,6 +517,42 @@ parse_hex_combine:
     j       parse_hex_loop
     nop
 parse_hex_end:
+    jr      $ra
+    nop
+# NOTE: TIM's sub_1001EEA4 (flash commit) added a dirty-flag gate at global
+# 0x9F214FB4 that Orange's equivalent sub_1001DD24 never had (confirmed by
+# reading both bodies) -- it silently no-ops (returns 0 "success") unless that
+# flag is nonzero. sub_10020F98 (setenv) sets it itself, so do_set_value's
+# commit is fine, but do_unset and do_save mutate/flush without going through
+# setenv, so both now explicitly set MEMORY[0x9F214FB4]=1 before committing.
+# Found live: encrypt_data's delete happened to persist (flag was dirty from
+# unrelated prior activity) while testkey's delete and an explicit "save"
+# both silently no-op'd (flag was clean) -- same do_unset/do_save code, pure
+# ambient-state luck, not a real difference in correctness until this fix.
+#
+# prefix_cmp(a0=str, a1=pattern, a2=count) -> v0: 0 if the first `count` bytes of
+# str and pattern are equal, nonzero on the first mismatching byte. Leaf routine,
+# no external calls, clobbers a0-a2/t0-t1/v0 only (standard caller-saved regs) --
+# replaces the Orange bounded-memcmp call sites (see header comment above).
+prefix_cmp:
+    beqz    $a2,prefix_cmp_match
+    nop
+prefix_cmp_loop:
+    lbu     $t0,0($a0)
+    lbu     $t1,0($a1)
+    bne     $t0,$t1,prefix_cmp_mismatch
+    nop
+    addiu   $a0,$a0,1
+    addiu   $a1,$a1,1
+    addiu   $a2,$a2,-1
+    bnez    $a2,prefix_cmp_loop
+    nop
+prefix_cmp_match:
+    move    $v0,$zero
+    jr      $ra
+    nop
+prefix_cmp_mismatch:
+    li      $v0,1
     jr      $ra
     nop
     .align 2
