@@ -23,9 +23,17 @@
 | Serial encoding | 8-N-1                                                                      | 
 | Form Factor     | Mini ONT SFP                                                               |
 
+## Firmware dump
+I provided original and dumped firmwares from my SFP modules.
+
+Note that header file (256 bytes) are image dependent, if you plan on flashing them to your device check them with sercomm_header.py tool and if needed generate one with correct address.
+
+More on patching is in utils/patcher, you can modify it to skip splicing patch.bin and just compute you headers.
+
+It's better if you flash both images, you can't change the active image inside ENV without flash desolder
 
 ## Telnet
-eCos on this thing has only support for Huawei and Nokia OLTs, it didnt worth with my VSOL
+eCos on this thing has only support for Huawei and Nokia OLTs, it didn't work with my VSOL
 
 Unless there is OMCI messages send the OLT won't forward packets to the stick, forcing data to flow allows DHCP to complete and inconsistent telnet to be established.
 
@@ -142,7 +150,8 @@ If SPI editing then rewrite both header and image
 
 ## U-Boot network flash
 > ## ⚠️ Important
-> DO NOT RUN THISE COMMANDS!! Not recoverable if you dont have the tools!
+> DO NOT RUN THIS COMMAND!! 
+> Device is not recoverable if you don't run the upgrade process or desolder the flash!
 
 Hidden command "sercomm_download", sets sc_dl=1 and reboots device.
 

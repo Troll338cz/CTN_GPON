@@ -5,6 +5,14 @@ HEADER_FMT = "<4sIIIIIII"
 HEADER_KNOWN = 32
 HEADER_SIZE = 256
 
+# 
+# When you want to patch different firmware then Orange you need to change  SPLICE_OFFSET  and OLD_LENGTH
+# OLD_LENGTH - Image without header or PID footer in bytes
+# SPLICE_OFFSET - lenth without FW footer (last 120 bytes)
+# You can find the SPLICE_OFFSET by disctinct block of 48 0xFF bytes, its been tested that this spot is most likely firmware structure and not called by anything and can be safely spliced into
+# SPLICE_OFFSET will also be the address you want to point the diag (or any other) patch to when jumping, whole image is mapped into RAM as rwx (see U-Boot)
+
+
 # The splice point and padding, as specified: insert at the offset where the
 # marker+zeros+version-string block currently begins, landing the handler
 # exactly at file-offset (slot_start + SPLICE_OFFSET + PAD_BEFORE).
@@ -17,7 +25,7 @@ PAD_AFTER = 128
 # update path (sub_1001CD7C), never recomputed. Same for both slots.
 FOOTER_TAIL = bytes.fromhex("0000007F100090F76552634F6D4D0000")
 
-OLD_LENGTH = 0x1A0CE8            # expected original (pre-splice) v4.bin length
+OLD_LENGTH = 0x1A0CE8            # expected original (pre-splice) image length
 
 
 def build_header(template_header, start_addr, image_body):
