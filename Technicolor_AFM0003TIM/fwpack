@@ -1,0 +1,3 @@
+# Run as root, most of files in rootfs are owned by UID 1000!
+unsquashfs -s rootfs_V1_7_8_220201.sqfs 
+mksquashfs rootfs_extracted/ new.sqfs -comp lzma -b 131072 -noappend -always-use-fragments -no-xattrs

@@ -1,0 +1,2 @@
+f4bea60ebd1104c995feb94292b3ce05  rootfs_V1_7_8_220201.sqfs
+3566fc28293726e1f4416e6cc92f04c6  uImage.img

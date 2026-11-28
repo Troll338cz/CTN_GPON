@@ -13,7 +13,7 @@
 | Ethernet ports  | 1x10G SFP+ and 2x 1000 Base-T Ethernet                                     |
 | Optics          | SC/UPC                                                                     |
 | IP address      | 192.168.8.200/24                                                           |
-| Web Gui         | ✅                            `                                            |
+| Web Gui         | ✅                                                                         |
 | SSH             | ✅                                                                         |
 | Telnet          | ✅                                                                         |
 | FTP             | ✅                                                                         |

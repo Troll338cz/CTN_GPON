@@ -1,0 +1,2 @@
+a0303eab34e09dffee20b767b05e1c43  rootfs_V1_7_8_220201.sqfs
+ec00f675a14e8df41338f909d4e36be9  uImage.bin

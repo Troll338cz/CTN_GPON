@@ -7,16 +7,17 @@ Firmware collection for cheap GPON bridges
 | Comtrend GRG-4284 	| ✅ | ✅ | ✅ | ✅ | ❌ | Cetin |
 | Comtrend GRG-4362 	| ✅ | ✅ | ✅ | ❌ | ❌ | Cetin |
 | Iskratel Innbox G23	| ✅ | ✅ | ✅ | ❓ | ❌ | Cetin |
-| Kaon PM1191			| ✅ | ✅ | ❓ | ❌ | ❌ | T-Mobile |
-| Orange G-25E			| ✅ | ✅ | ❓ | ❓ | ❌ | Orange.sk |
-| Sercomm FG1000R	(WIP)	| ✅ | ❌ | ❓ | ❓ | ✅ | - |
-| Sercomm RHG3006	(WIP)	| ❓ | ❌ | ❌ | ❓ | ✅ | - |
-| Sercomm FGS202               | ✅ | ✅ | ❌ | ❌ | ❌ | - |
-| ZTE F6005	(WIP)			| ✅ | ✅ | ✅ | ❌ | ❌ | - |
-| Frontier FOG421			| ✅ | ❓ | ❓ | ❓ | ❌ | - |
-| Tenda HG1     			| ✅ | ✅ | ✅ | ✅ | ❌ | - |
-| Zyxel PM5100-T0 			| ✅ | ❓ | ❓ | ❓ | ❌ | Cetin |
+| Kaon PM1191		| ✅ | ✅ | ❓ | ❌ | ❌ | T-Mobile |
+| Orange G-25E		| ✅ | ✅ | ❓ | ❓ | ❌ | Orange.sk |
+| Sercomm FG1000R	| ✅ | ❌ | ❓ | ❓ | ✅ | - |
+| Sercomm RHG3006	| ❓ | ❌ | ❌ | ❓ | ✅ | - |
+| Sercomm FGS202	| ✅ | ✅ | ❌ | ❌ | ❌ | - |
+| ZTE F6005		| ✅ | ✅ | ✅ | ❌ | ❌ | - |
+| Frontier FOG421	| ✅ | ❓ | ❓ | ❓ | ❌ | - |
+| Tenda HG1     	| ✅ | ✅ | ✅ | ✅ | ❌ | - |
+| Zyxel PM5100-T0 	| ✅ | ❓ | ❓ | ❓ | ❌ | Cetin |
 | Iskratel Innbox X24	| ✅ | ❓| ❌ | ❌ | ❓ | Cetin |
+| Technicolor AFM0003	| ✅ | ✅ | ❓ | ❓ | ❌ | - |
 
 ## Notes
 Comtrend GRG-4284 - After flash works without issues, GPON/EPON tested, OMCI already patched with firmware unlock.
