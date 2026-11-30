@@ -19,3 +19,6 @@
 | Serial baud     | 115200                                                                     |
 | Serial encoding | 8-N-1                                                                      | 
 | Form Factor     | ONT                                                                        |
+
+
+PCB identical with Innbox G23 and JUNUO GP87 (ODM still unknown)
