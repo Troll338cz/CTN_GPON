@@ -51,3 +51,15 @@ Adhoc switching between 1G and 2.5G also works if you delay procfs write on the 
 | ME 65529   | Yes       |
 | ME 65530   | Yes       |
 
+
+# Speedtest
+Simple tests done with Mikrotik bandwith test, 5 minutes per test.
+
+This is not a proper measure of possible max bandwidth, just a demo of reaching above 1Gb using this stick.
+
+| Server | Client | Direction | Speed | Latency |
+| ------ | ----- | --------- | ----- | ------- |
+| RB4011iGS+ | RB5009UG+S+ | Recive | Peek 1508.6 Mbps Avrage 1419.1 Mbps | Min 0.939ms Avg 10.193ms Max 15.828ms | 
+| RB5009UG+S+ | RB4011iGS+ | Send | Peek 928.4 Mbps Avrage 889.7 Mbps | Min 0.885ms Avg 9.180ms max 16.218ms |
+| RB4011iGS+ | RB5009UG+S+ | Send | Peek 1872.9 Mbps Avrage 1754.2 Mbps | Min 0.840ms Avg 11.425ms Max 21.371ms |
+| RB5009UG+S+ | RB4011iGS+ | Recive | Peek 944.7 Mbps Avrage 598.8 Mbps | Min 0.840ms Avg 13.517ms Max 31.156ms |
