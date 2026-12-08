@@ -53,6 +53,8 @@ python3 build_8mb.py --uboot mtd0 --hwconfig new_mtd1.bin --rootfs1 rootfs1-patc
 ## 5. Flash and first boot
 The TP-Link device has a flash chip that is too small for CDATA firmware, you will need a replacement chip. Any of the following should suffice and be supported:
 
+An exception to the 4MB rule may apply to certain Brazilian and Turkish units, which come standard with a large chip; in these cases, reprogramming might be possible without any physical contact with the printed circuit board.
+
 - Winbond W25Q64CV, W25Q64DW, W25Q64JV
 - GigaDevice GD25Q64ESIGR
 - XMC XM25QH64A, XM25QH64B, XM25GH64B
