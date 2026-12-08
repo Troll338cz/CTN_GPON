@@ -1,5 +1,7 @@
 # Running CDATA FD511G-X-F670 ONT firmware on a TP-Link XZ000-G7 unit
 
+![magic](Magic-CDATA-Link.jpg)
+
 ## 1. What differs between the two firmwares
 
 Since Galachip is a standalone System-on-Chip (SoC), these devices are largely based on a reference design and differ minimally.
@@ -89,3 +91,4 @@ And device logins:
 
 You can reset the unit and customize all those settings as needed.
 
+MACKEY can be generated with tool [here.](https://tools.qqwee.net/CDATA-MACKEY/)
