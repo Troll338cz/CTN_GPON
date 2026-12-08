@@ -53,7 +53,7 @@ Adhoc switching between 1G and 2.5G also works if you delay procfs write on the 
 
 
 # Speedtest
-Simple tests done with Mikrotik bandwith test, 5 minutes per test.
+Simple tests done with Mikrotik bandwidth test, 5 minutes per test.
 
 This is not a proper measure of possible max bandwidth, just a demo of reaching above 1Gb using this stick.
 

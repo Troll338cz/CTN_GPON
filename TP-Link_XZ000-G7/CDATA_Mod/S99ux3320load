@@ -1,0 +1,73 @@
+#!/bin/sh
+# S99ux3320load - load this unit's BOSA calibration (stored in hwconfig/mtd1 @0x1000)
+# into a UX3320/UX3320S laser driver chip, in datasheet order, in 8-byte verified chunks.
+# Replaces CDATA's S99UX3320TempCheck (which forces the wrong calibration mode).
+# Layout of the 1000-byte BOSA struct: A2 lower @0x100, LUT3 @0x180, bias @0x200, mod @0x280, apd @0x300.
+
+TAG="ux3320load"
+BASE=4096
+F=/var/tmp/bosa_mtd1.bin
+last() { while read l; do x="$l"; done; echo "$x"; }
+nap() { usleep "$1" 2>/dev/null || sleep 1; }
+
+say() { echo "$TAG: $*"; }
+
+# wait for the chip (I2C can be busy right after boot)
+n=0
+while [ $n -lt 10 ]; do
+    if bobtest read_regs 162 0 1 2>&1 | grep -q UX3320; then break; fi
+    n=$((n+1)); sleep 1
+done
+if [ $n -ge 10 ]; then say "no UX3320 chip detected, nothing to do"; exit 0; fi
+
+mtd_debug read /dev/mtd1 $BASE 1000 $F >/dev/null 2>&1
+D=$(hexdump -v -e '1/1 "%u "' $F 2>/dev/null)
+set -- $D
+if [ $# -ne 1000 ]; then say "cannot read BOSA data from mtd1 ($# bytes), aborting"; exit 1; fi
+# sanity: LUT3[0] (struct 0x180) == 0xAA (170) and LUT3[92] (reg 220) == 0x55 (85)
+eval "A=\${$((0x180+1))} B=\${$((0x180+92+1))}"
+if [ "$A" != "170" ] || [ "$B" != "85" ]; then say "BOSA data in mtd1 is not UX3320 format, aborting"; exit 1; fi
+
+# slice: print $2 values starting at struct offset $1
+slice() {
+    so=$1; sn=$2
+    (set -- $D; shift $so; o=""; k=0
+     while [ $k -lt $sn ]; do o="$o $1"; shift; k=$((k+1)); done; echo $o)
+}
+
+wr() { # reg len "values"
+    t=0
+    while [ $t -lt 3 ]; do
+        bobtest write_regs 162 $1 $2 $3 >/dev/null 2>&1
+        G=$(bobtest read_regs 162 $1 $2 2>&1 | last)
+        [ "$G" = "bobtest read_regs 162 $1 $3" ] && return 0
+        t=$((t+1)); nap 20000
+    done
+    return 1
+}
+
+load_tab() { # table name struct_offset count first_reg
+    bobtest table_sel $1 >/dev/null 2>&1
+    i=0; bad=0
+    while [ $i -lt $4 ]; do
+        n=$(( $4 - i )); [ $n -gt 8 ] && n=8
+        v=$(slice $(( $3 + i )) $n)
+        wr $(( $5 + i )) $n "$v" || bad=$((bad+1))
+        i=$((i+8))
+    done
+    say "$2: $bad failed chunk(s)"
+}
+
+load_tab 4 "bias"     $((0x200)) 105 128
+load_tab 5 "mod"      $((0x280)) 105 128
+load_tab 6 "apd"      $((0x300)) 105 128
+load_tab 0 "A2 lower" $((0x100)) 96  0
+load_tab 3 "LUT3"     $((0x180)) 93  128
+
+# apply (same pulse CDATA's own init uses)
+bobtest table_sel 0 >/dev/null 2>&1
+bobtest write_regs 162 110 1 64 >/dev/null 2>&1
+nap 5000
+bobtest write_regs 162 110 1 0 >/dev/null 2>&1
+say "done"
+exit 0
