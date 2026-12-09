@@ -10,11 +10,13 @@ The FD511G model utilizes a laser driver from Semtech, switched few non-critical
 
 Its firmware can run without major issues on the XZ000-G7 device. 
 
-Same SoC, kernel serdes code, device tree and U-Boot codebase. The only problem is the laser-driver (UX3320) calibration.
+Same SoC, kernel serdes code, device tree and U-Boot codebase. The only problem is the laser-driver (UX3320) calibration and GPIO.
 
 CDATA's init script does not program the chip correctly for this BOSA. TP-Link's firmware does.
 
 The key values: Table3 reg 209 = 0x40, reg 210 = 0x1F (internal calibration), LOS DAC 157 = 48, LOS polarity 158 = 96.
+
+GPIO pins were corrected inside DTB and make leds fully functional.
 
 ## 2. Dump from the stock TP-Link unit
 Before replacing the original flash chip, we must extract the laser calibration data from it.
@@ -25,7 +27,7 @@ Before replacing the original flash chip, we must extract the laser calibration 
 
 - Also note: MAC address, GPON serial (label), anything the OLT registers on, so you can fill it back in later.
 
-## 3. Build the hwconfig
+## 3. Rebuild the hwconfig with TP-Link data
 Take a CDATA donor mtd1 (0x10000 bytes). Replace bytes 0x1000..0x13E7 with the TP-Link BOSA struct.
 
 ```sh
@@ -44,16 +46,14 @@ mksquashfs root sq_new.img -comp xz -b 131072 -noappend -no-xattrs -all-root
 python3 make_update.py rootfs1-patched.bin
 ```
 
-Flash map (8 MiB w25q64): uboot 0x0, hwconfig 0x40000, rootfs-1 0x50000 (0x490000), rootfs-2 0x4e0000 (0x2d0000), userconfig 0x7b0000.
+Flash map (8 MiB w25q64): uboot 0x0, hwconfig 0x40000, rootfs-main 0x50000 (0x490000), rootfs-recovery 0x4e0000 (0x2d0000), userconfig 0x7b0000.
 
 ```sh
 python3 build_8mb.py --uboot mtd0 --hwconfig new_mtd1.bin --rootfs1 rootfs1-patched.bin --rootfs2 mtd3 --userconfig mtd4 -o out.bin
 ```
 
 ## 5. Flash and first boot
-The TP-Link device has a flash chip that is too small for CDATA firmware, you will need a replacement chip. Any of the following should suffice and be supported:
-
-An exception to the 4MB rule may apply to certain Brazilian and Turkish units, which come standard with a large chip; in these cases, reprogramming might be possible without any physical contact with the printed circuit board.
+The TP-Link device has a flash chip that is too small for CDATA firmware, you will need a replacement chip. Any of the following should suffice and be supported by U-Boot and kernel:
 
 - Winbond W25Q64CV, W25Q64DW, W25Q64JV
 - GigaDevice GD25Q64ESIGR
@@ -62,6 +62,8 @@ An exception to the 4MB rule may apply to certain Brazilian and Turkish units, w
 - Zbit ZB25UQ64ASIG
 - Eon EN25Q64
 - Possibly other 64 Mbit parts with 64 KiB erase block
+
+Exception to the 4MB rule may apply to certain Brazilian and Turkish units, which come standard with a large chip. In this case, reprogramming might be possible without desoldering with a chip clip.
 
 After flashing the firmware and replacing the chip, the ONU unit should start up with the following OMCI parameters:
 
@@ -93,4 +95,10 @@ And device logins:
 
 You can reset the unit and customize all those settings as needed.
 
-MACKEY can be generated with tool [here.](https://tools.qqwee.net/CDATA-MACKEY/)
+```sh
+# Enable SSH (running on device, firewalled off)
+gcsUtil -s InternetGatewayDevice.X_GC_EXT.ServiceControl.3 Policy string Permit
+ssh manu@192.168.101.1 -o PubkeyAcceptedAlgorithms=ssh-rsa -o HostKeyAlgorithms=ssh-rsa
+```
+
+New MACKEY can be generated with tool [here.](https://tools.qqwee.net/CDATA-MACKEY/)

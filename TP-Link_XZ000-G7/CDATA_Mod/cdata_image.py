@@ -15,6 +15,7 @@ tag (little endian):
   +0x9c u32  byte-sum of tag[0:0x9c]
 """
 import struct
+import zlib
 
 TAG_LEN = 0xA0
 ALIGN = 0x1000
@@ -84,3 +85,18 @@ def verify_update_file(f: bytes, max_size=0x490000):
     if struct.unpack('<I', tag[0x9c:0xa0])[0] != (sum(tag[:0x9c]) & 0xFFFFFFFF): errs.append("tag byte-sum fail")
     if len(f) > max_size: errs.append("file larger than slot")
     return errs
+
+def replace_appended_dtb(kernel: bytes, new_dtb: bytes) -> bytes:
+    """kernel = uImage (0x40 header + data). The device tree is appended at the very end of the data.
+    Replaces it and fixes the uImage size, data CRC and header CRC."""
+    magic, hcrc, tm, size, load, ep, dcrc, os_, arch, typ, comp = struct.unpack('>IIIIIIIBBBB', kernel[:32])
+    assert magic == 0x27051956 and len(kernel) == 0x40 + size
+    dt = kernel.rfind(b'\xd0\x0d\xfe\xed')
+    assert dt > 0 and struct.unpack('>I', kernel[dt+4:dt+8])[0] == len(kernel) - dt, "appended DTB not at end"
+    data = kernel[0x40:dt] + new_dtb
+    hdr = bytearray(kernel[:0x40])
+    struct.pack_into('>I', hdr, 12, len(data))
+    struct.pack_into('>I', hdr, 24, zlib.crc32(data) & 0xffffffff)
+    struct.pack_into('>I', hdr, 4, 0)
+    struct.pack_into('>I', hdr, 4, zlib.crc32(bytes(hdr)) & 0xffffffff)
+    return bytes(hdr) + data
