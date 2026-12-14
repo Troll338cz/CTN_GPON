@@ -46,7 +46,15 @@ mksquashfs root sq_new.img -comp xz -b 131072 -noappend -no-xattrs -all-root
 python3 make_update.py rootfs1-patched.bin
 ```
 
-Flash map (8 MiB w25q64): uboot 0x0, hwconfig 0x40000, rootfs-main 0x50000 (0x490000), rootfs-recovery 0x4e0000 (0x2d0000), userconfig 0x7b0000.
+Flash map (8 MiB w25q64):
+
+| dev  |   size   | erasesize |  name        | notes |
+| ---- | -------- | --------- | ------------ | ------------------------------------------- |
+| mtd0 | 00040000 | 00010000  | "uboot"      | U-Boot with hardcoded ENV                   |
+| mtd1 | 00010000 | 00010000  | "hwconfig"   | Factory ENV, BOSA config, ISP customization |
+| mtd2 | 00490000 | 00010000  | "rootfs-1"   | Main GPON firmware image                    |
+| mtd3 | 002d0000 | 00010000  | "rootfs-2"   | Recovery OS minimal image (telnet only)     |
+| mtd4 | 00050000 | 00010000  | "userconfig" | JFFS2 config partition                      |
 
 ```sh
 python3 build_8mb.py --uboot mtd0 --hwconfig new_mtd1.bin --rootfs1 rootfs1-patched.bin --rootfs2 mtd3 --userconfig mtd4 -o out.bin

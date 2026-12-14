@@ -1,5 +1,7 @@
 # Enable console redirection
 
+Required to see output from most of commands
+
 ```sh
 root@FD511G-X-F670:/etc # gccli consoleRedir on
 console_redirect successfuly
@@ -124,7 +126,7 @@ Vendor Id:               CDTC
 root@FD511G-X-F670:/tmp # gccli sys vendor HWTC
 root@FD511G-X-F670:/tmp # gccli sys vendorid HWTC
 
-# Set factory user
+# Set factory user login (non-admin)
 root@FD511G-X-F670:/tmp # gccli sys userpw
 User Password:           admin
 root@FD511G-X-F670:/tmp # gccli sys username
@@ -139,6 +141,6 @@ root@FD511G-X-F670:/tmp # gccli sys model
 Model Name:              FD511G-X-F670
 root@FD511G-X-F670:/tmp # gccli sys model HG8010
 
-# Commit changes
+# Commit changes (mtd1 backup recomended before running)
 root@FD511G-X-F670:/tmp # gccli sys save
 ```

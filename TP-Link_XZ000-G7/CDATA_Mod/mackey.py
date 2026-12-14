@@ -30,4 +30,5 @@ def mackey(mac,pid):
 # value found as first arg of j_cdtKeyCheck in libgc_mac_legal_check
 # see mackey_platform.c in case you have a valid pair but no platform id (assuming that the generation code itself is identical)
 print('F501', mackey('50:5B:1D:89:55:17',0x04000101))
-print('Realtek LUNA', mackey('50:5B:1D:89:55:17',0x04020601))
+print('Realtek LUNA', mackey('50:5B:1D:89:55:17',0x04020601)) # /bin/omci_app
+print('ZTE ZXIC', mackey('50:5B:1D:89:55:17',0x04040101)) # /lib/libdbview.so
