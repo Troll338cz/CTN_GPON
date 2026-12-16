@@ -4,6 +4,7 @@
 | CPU             | Realtek RTL9601D                                                           |
 | DRAM            | 32 MB                                                                      |
 | Flash Size      | 16 MB                                                                      |
+| ODM device      | [Comnect GP601R-V3](https://comnect.com/products/info.html?id=107)         |
 | CPU Arch        | MIPSBE Realtek Lexra                                                       |
 | CPU Clock       | 300MHz                                                                     |
 | Bootloader      | U-Boot RSDK 2011                                                           |
@@ -21,4 +22,5 @@
 | Form Factor     | ONT                                                                        |
 
 
-PCB identical with Innbox G23 and JUNUO GP87 (ODM still unknown)
+PCB identical with Innbox G23 and JUNUO GP87
+
